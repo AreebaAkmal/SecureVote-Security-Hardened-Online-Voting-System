@@ -1,0 +1,120 @@
+<%- include("partials/header") %>
+<% const safeMetrics = typeof metrics !== "undefined" ? metrics : {}; %>
+<% const safeElections = Array.isArray(elections) ? elections : []; %>
+<% const safeAuditLogs = Array.isArray(auditLogs) ? auditLogs : []; %>
+
+<section class="card">
+  <h1>Admin Security Dashboard</h1>
+  <p class="note">
+    Monitor election integrity, control election lifecycle, and review tamper-evident audit activity.
+  </p>
+  <p>
+    <a href="/admin/tamper-logs">Open Full Tamper Logs</a>
+  </p>
+</section>
+
+<section class="card">
+  <h2>Danger Zone</h2>
+  <p class="note">This will remove all previous elections, candidates, votes, and voter election tokens.</p>
+  <form method="POST" action="/admin/elections/reset" onsubmit="return confirm('Are you sure? This cannot be undone.');">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="danger-btn">Remove Previous Elections</button>
+  </form>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <h2>Total Voters</h2>
+    <p><strong><%= safeMetrics.voters || 0 %></strong></p>
+  </div>
+  <div class="card">
+    <h2>Total Votes Cast</h2>
+    <p><strong><%= safeMetrics.votes || 0 %></strong></p>
+  </div>
+  <div class="card">
+    <h2>Total Candidates</h2>
+    <p><strong><%= safeMetrics.candidates || 0 %></strong></p>
+  </div>
+  <div class="card">
+    <h2>Election States</h2>
+    <p>
+      Scheduled: <strong><%= safeMetrics.scheduledElections || 0 %></strong> |
+      Active: <strong><%= safeMetrics.activeElections || 0 %></strong> |
+      Closed: <strong><%= safeMetrics.closedElections || 0 %></strong>
+    </p>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <h2>Create Election</h2>
+    <form method="POST" action="/admin/elections">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Title</label><input name="title" required />
+      <label>Description</label><input name="description" required />
+      <label>Start Date</label><input type="datetime-local" name="startsAt" required />
+      <label>End Date</label><input type="datetime-local" name="endsAt" required />
+      <button type="submit">Create</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Add Candidate</h2>
+    <form method="POST" action="/admin/candidates">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Election</label>
+      <select name="electionId" required>
+        <% if (!safeElections.length) { %>
+          <option value="">No elections available</option>
+        <% } %>
+        <% safeElections.forEach(e => { %>
+          <option value="<%= e.id %>">#<%= e.id %> - <%= e.title %> (<%= e.status %>)</option>
+        <% }) %>
+      </select>
+      <label>Name</label><input name="name" required />
+      <label>Party</label><input name="party" />
+      <button type="submit">Add Candidate</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Election Management</h2>
+  <% if (!safeElections.length) { %>
+    <p>No elections found. Create one from the form above.</p>
+  <% } %>
+  <% safeElections.forEach(e => { %>
+    <div class="item">
+      <p>
+        <strong>#<%= e.id %> <%= e.title %></strong> (<%= e.status %>)<br />
+        <small>Start: <%= e.starts_at %> | End: <%= e.ends_at %></small>
+      </p>
+      <form method="POST" action="/admin/elections/<%= e.id %>/status">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <select name="status">
+          <option value="scheduled" <%= e.status === "scheduled" ? "selected" : "" %>>Scheduled</option>
+          <option value="active" <%= e.status === "active" ? "selected" : "" %>>Active</option>
+          <option value="closed" <%= e.status === "closed" ? "selected" : "" %>>Closed</option>
+        </select>
+        <button type="submit">Update Status</button>
+      </form>
+      <a href="/admin/results/<%= e.id %>">View Results</a>
+    </div>
+  <% }) %>
+</section>
+
+<section class="card">
+  <h2>Tamper-Proof Audit Logs</h2>
+  <% if (!safeAuditLogs.length) { %>
+    <p>No audit logs available yet.</p>
+  <% } %>
+  <% safeAuditLogs.forEach(log => { %>
+    <div class="item">
+      <code>
+        <%= log.created_at %> | <%= log.action %> | user: <%= log.user_id || "N/A" %><br />
+        prev: <%= log.previous_hash || "N/A" %><br />
+        curr: <%= log.current_hash || "N/A" %>
+      </code>
+    </div>
+  <% }) %>
+</section>
+<%- include("partials/footer") %>

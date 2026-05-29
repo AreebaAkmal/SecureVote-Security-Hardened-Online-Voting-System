@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Voting System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="/js/security-ui.js" defer></script>
+</head>
+<body>
+  <% const safeCurrentUser = typeof currentUser !== "undefined" ? currentUser : null; %>
+  <% const safeLoginContext = typeof loginContext !== "undefined" ? loginContext : null; %>
+  <nav>
+    <h2>Pakistan Secure Voting Portal</h2>
+    <div>
+      <% if (safeCurrentUser) { %>
+        <span><%= safeCurrentUser.fullName %> (<%= safeCurrentUser.role %>)</span>
+        <a href="/change-password">Change Password</a>
+        <% if (safeCurrentUser.role === "admin") { %>
+          <a href="/admin">Dashboard</a>
+          <a href="/admin/tamper-logs">Tamper Logs</a>
+        <% } else { %>
+          <a href="/dashboard">Dashboard</a>
+        <% } %>
+        <a href="/logout">Logout</a>
+      <% } %>
+    </div>
+  </nav>
+  <main>
+    <% if (safeCurrentUser && safeLoginContext) { %>
+      <section class="card session-card">
+        <p class="note">
+          Logged in from <strong><%= safeLoginContext.ipAddress %></strong> on
+          <strong><%= new Date(safeLoginContext.loginAt).toLocaleString() %></strong>
+        </p>
+        <p class="note">Device: <%= safeLoginContext.userAgent %></p>
+      </section>
+    <% } %>

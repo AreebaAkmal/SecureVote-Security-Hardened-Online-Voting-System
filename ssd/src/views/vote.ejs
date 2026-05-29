@@ -1,0 +1,16 @@
+<%- include("partials/header") %>
+<section class="card">
+  <h1><%= election.title %></h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <form method="POST" action="/vote/<%= election.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% candidates.forEach(candidate => { %>
+      <label class="radio">
+        <input type="radio" name="candidateId" value="<%= candidate.id %>" required />
+        <span><%= candidate.name %> - <%= candidate.party || "Independent" %></span>
+      </label>
+    <% }) %>
+    <button type="submit">Submit Secure Vote</button>
+  </form>
+</section>
+<%- include("partials/footer") %>

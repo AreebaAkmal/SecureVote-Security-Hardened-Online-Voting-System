@@ -1,0 +1,14 @@
+<%- include("partials/header") %>
+<section class="card">
+  <h1><%= election.title %> Results</h1>
+  <% if (!results.length) { %>
+    <p>No candidates available.</p>
+  <% } %>
+  <% results.forEach(r => { %>
+    <div class="item">
+      <strong><%= r.name %></strong> (<%= r.party || "Independent" %>) - Votes: <%= r.total_votes %>
+    </div>
+  <% }) %>
+  <a href="/admin">Back to Admin</a>
+</section>
+<%- include("partials/footer") %>

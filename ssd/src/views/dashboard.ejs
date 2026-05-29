@@ -1,0 +1,23 @@
+<%- include("partials/header") %>
+<section class="card">
+  <h1>Voter Dashboard</h1>
+  <% const voteEligibility = typeof eligibility !== "undefined" ? eligibility : {}; %>
+  <% if (!elections.length) { %>
+    <p>No election available yet.</p>
+  <% } %>
+  <% elections.forEach(election => { %>
+    <article class="item">
+      <h3><%= election.title %></h3>
+      <p><%= election.description %></p>
+      <p>Status: <strong><%= election.status %></strong></p>
+      <% if (voteEligibility[election.id] === "voted") { %>
+        <span>You already voted in this election.</span>
+      <% } else if (election.status === "active") { %>
+        <a href="/vote/<%= election.id %>">Cast Vote</a>
+      <% } else { %>
+        <span>Voting currently unavailable.</span>
+      <% } %>
+    </article>
+  <% }) %>
+</section>
+<%- include("partials/footer") %>

@@ -1,0 +1,23 @@
+<%- include("partials/header") %>
+<section class="card">
+  <h1>Login</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <form method="POST" action="/login">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>CNIC</label>
+    <input name="cnic" required />
+    <label>Full Name</label>
+    <input name="fullName" required />
+    <label>Mother Name</label>
+    <input name="motherName" required />
+    <label>Password</label>
+    <input type="password" name="password" required minlength="8" maxlength="64" data-password-field />
+    <label class="password-toggle">
+      <input type="checkbox" data-password-toggle />
+      Show Password
+    </label>
+    <button type="submit">Login</button>
+  </form>
+  <p>No account? <a href="/register">Register</a></p>
+</section>
+<%- include("partials/footer") %>

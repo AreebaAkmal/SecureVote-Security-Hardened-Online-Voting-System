@@ -1,0 +1,13 @@
+<%- include("partials/header") %>
+<section class="card">
+  <h1>OTP Verification</h1>
+  <p class="note">Demo OTP: <strong><%= otpDemo %></strong></p>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <form method="POST" action="/verify-otp">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Enter OTP</label>
+    <input name="otp" required />
+    <button type="submit">Verify</button>
+  </form>
+</section>
+<%- include("partials/footer") %>

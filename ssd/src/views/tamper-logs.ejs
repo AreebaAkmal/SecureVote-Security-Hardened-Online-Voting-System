@@ -1,0 +1,31 @@
+<%- include("partials/header") %>
+<% const safeAuditLogs = Array.isArray(auditLogs) ? auditLogs : []; %>
+
+<section class="card">
+  <h1>Tamper-Proof Audit Logs</h1>
+  <p class="note">
+    Review security-relevant admin and voter events in reverse chronological order.
+  </p>
+  <p>
+    <a href="/admin">Back to Admin Dashboard</a>
+  </p>
+</section>
+
+<section class="card">
+  <% if (!safeAuditLogs.length) { %>
+    <p>No audit logs available yet.</p>
+  <% } %>
+  <% safeAuditLogs.forEach(log => { %>
+    <div class="item">
+      <code>
+        <%= log.created_at %> | <%= log.action %> | user: <%= log.user_id || "N/A" %><br />
+        ip: <%= log.ip_address || "N/A" %><br />
+        prev: <%= log.previous_hash || "N/A" %><br />
+        curr: <%= log.current_hash || "N/A" %><br />
+        meta: <%= log.metadata || "{}" %>
+      </code>
+    </div>
+  <% }) %>
+</section>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,38 @@
+<%- include("partials/header") %>
+<section class="card">
+  <% const safeShowLoginLink = typeof showLoginLink !== "undefined" ? showLoginLink : false; %>
+  <h1>Voter Registration</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <% if (success) { %><p class="success"><%= success %></p><% } %>
+  <% if (safeShowLoginLink) { %>
+    <p class="success">Account created. <a href="/login">Go to login</a></p>
+  <% } %>
+  <form method="POST" action="/register">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>CNIC</label>
+    <input name="cnic" required />
+    <label>Full Name</label>
+    <input name="fullName" required />
+    <label>Mother Name</label>
+    <input name="motherName" required />
+    <label>Password</label>
+    <input
+      type="password"
+      name="password"
+      data-password-field
+      required
+      minlength="8"
+      maxlength="64"
+      pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,64}$"
+      title="8-64 characters with uppercase, lowercase, number, and special character"
+    />
+    <label class="password-toggle">
+      <input type="checkbox" data-password-toggle />
+      Show Password
+    </label>
+    <small>Password must be 8-64 chars with A-Z, a-z, 0-9 and special character.</small>
+    <button type="submit">Register</button>
+  </form>
+</section>
+<%- include("partials/footer") %>
+   
